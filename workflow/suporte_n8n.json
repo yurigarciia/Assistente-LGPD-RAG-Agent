@@ -1,0 +1,244 @@
+{
+  "name": "Assistente LGPD",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "seconds", "secondsInterval": 10 }]
+        }
+      },
+      "id": "node-schedule",
+      "name": "Polling (a cada 10s)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.telegram.org/botSEU_BOT_TOKEN_AQUI/getUpdates",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "offset", "value": "={{ $vars.lastUpdateId ?? 0 }}" },
+            { "name": "timeout", "value": "5" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-get-updates",
+      "name": "Buscar Mensagens Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.result.length }}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        }
+      },
+      "id": "node-if-tem-mensagem",
+      "name": "IF Tem Mensagem Nova",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "message",
+              "value": "={{ $json.result[$json.result.length - 1].message }}",
+              "type": "object"
+            },
+            {
+              "name": "update_id",
+              "value": "={{ $json.result[$json.result.length - 1].update_id }}",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "id": "node-extrair-mensagem",
+      "name": "Extrair Última Mensagem",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [660, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://3ac93774c9730c.lhr.life/perguntar",
+        "sendBody": true,
+        "bodyContentType": "json",
+        "specifyBody": "keypair",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "pergunta",
+              "value": "={{ $json.message.text }}"
+            },
+            {
+              "name": "usuario_id",
+              "value": "={{ $json.message.from.username || String($json.message.from.id) }}"
+            }
+          ]
+        },
+        "options": { "timeout": 120000 }
+      },
+      "id": "node-chamar-agente",
+      "name": "Chamar Agente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [880, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/botSEU_BOT_TOKEN_AQUI/sendMessage",
+        "sendBody": true,
+        "specifyBody": "keypair",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $('Extrair Última Mensagem').item.json.message.chat.id }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $('Chamar Agente').item.json.resposta + '\\n\\n⚡ Urgência: ' + $('Chamar Agente').item.json.urgencia }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-responder-telegram",
+      "name": "Responder no Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1100, 180]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.telegram.org/botSEU_BOT_TOKEN_AQUI/getUpdates",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "offset", "value": "={{ $('Extrair Última Mensagem').item.json.update_id + 1 }}" },
+            { "name": "limit", "value": "1" },
+            { "name": "timeout", "value": "0" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-ack-telegram",
+      "name": "Ack Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1100, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $('Chamar Agente').item.json.urgencia }}",
+              "operation": "contains",
+              "value2": "alta"
+            }
+          ]
+        }
+      },
+      "id": "node-if-urgencia",
+      "name": "IF Urgência Alta",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1320, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "SEU_WEBHOOK_ALERTAS_URGENTES_AQUI",
+        "sendBody": true,
+        "specifyBody": "keypair",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ '🚨 **Dúvida urgente!**\\nUsuário: ' + ($('Extrair Última Mensagem').item.json.message.from.username || String($('Extrair Última Mensagem').item.json.message.from.id)) + '\\nDúvida: ' + $('Extrair Última Mensagem').item.json.message.text + '\\nResposta: ' + $('Chamar Agente').item.json.resposta }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-discord-urgente",
+      "name": "Discord #alertas-urgentes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1540, 80]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "SEU_WEBHOOK_DUVIDAS_NORMAIS_AQUI",
+        "sendBody": true,
+        "specifyBody": "keypair",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ '📝 **Nova dúvida registrada**\\nUsuário: ' + ($('Extrair Última Mensagem').item.json.message.from.username || String($('Extrair Última Mensagem').item.json.message.from.id)) + '\\nDúvida: ' + $('Extrair Última Mensagem').item.json.message.text + '\\nResposta: ' + $('Chamar Agente').item.json.resposta }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-discord-normal",
+      "name": "Discord #duvidas-normais",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1540, 280]
+    }
+  ],
+  "connections": {
+    "Polling (a cada 10s)": {
+      "main": [[{"node": "Buscar Mensagens Telegram", "type": "main", "index": 0}]]
+    },
+    "Buscar Mensagens Telegram": {
+      "main": [[{"node": "IF Tem Mensagem Nova", "type": "main", "index": 0}]]
+    },
+    "IF Tem Mensagem Nova": {
+      "main": [
+        [{"node": "Extrair Última Mensagem", "type": "main", "index": 0}],
+        []
+      ]
+    },
+    "Extrair Última Mensagem": {
+      "main": [[{"node": "Chamar Agente", "type": "main", "index": 0}]]
+    },
+    "Chamar Agente": {
+      "main": [[{"node": "Responder no Telegram", "type": "main", "index": 0}, {"node": "Ack Telegram", "type": "main", "index": 0}]]
+    },
+    "Responder no Telegram": {
+      "main": [[{"node": "IF Urgência Alta", "type": "main", "index": 0}]]
+    },
+    "IF Urgência Alta": {
+      "main": [
+        [{"node": "Discord #alertas-urgentes", "type": "main", "index": 0}],
+        [{"node": "Discord #duvidas-normais", "type": "main", "index": 0}]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "pergunta": "Quais categorias de dados são consideradas dados pessoais sensíveis pela LGPD?",
+    "resposta_esperada": "São dados pessoais sensíveis: origem racial ou étnica, convicção religiosa, opinião política, filiação a sindicato ou organização religiosa, filosófica ou política, dados de saúde ou vida sexual, dados genéticos ou biométricos."
+  },
+  {
+    "pergunta": "O que são agentes de tratamento de dados segundo a LGPD?",
+    "resposta_esperada": "Os agentes de tratamento são o controlador e o operador. O controlador decide sobre o tratamento e sua finalidade. O operador realiza o tratamento em nome do controlador, dentro dos limites por ele determinados."
+  },
+  {
+    "pergunta": "Quais são as sanções administrativas previstas na LGPD?",
+    "resposta_esperada": "As sanções incluem advertência, multa simples de até 2% do faturamento limitada a R$ 50 milhões por infração, multa diária, publicização da infração, bloqueio ou eliminação dos dados e suspensão do banco de dados."
+  },
+  {
+    "pergunta": "Qual é o papel da ANPD na fiscalização da LGPD?",
+    "resposta_esperada": "A ANPD é o órgão central de interpretação da LGPD, responsável por estabelecer normas e diretrizes, deliberar sobre interpretação da lei e atuar em coordenação com outros órgãos para garantir o cumprimento da legislação."
+  },
+  {
+    "pergunta": "O que deve ser feito em caso de incidente de segurança com dados pessoais?",
+    "resposta_esperada": "O controlador deve executar o plano de resposta a incidentes, cessar o incidente, avaliar internamente o ocorrido e comunicar a ANPD e os titulares afetados em prazo razoável."
+  },
+  {
+    "pergunta": "Quais são os requisitos do consentimento para tratamento de dados pessoais sensíveis?",
+    "resposta_esperada": "Para dados sensíveis, o consentimento deve ser livre, informado, inequívoco, específico e destacado em relação a outras comunicações mantidas com o titular, conforme o art. 11 da LGPD."
+  },
+  {
+    "pergunta": "Como a LGPD se aplica ao tratamento de dados pessoais para fins eleitorais?",
+    "resposta_esperada": "A LGPD se aplica ao tratamento de dados no contexto eleitoral, incluindo coleta de dados por partidos políticos. O consentimento e as bases legais da LGPD devem ser observados, e a ANPD atua em coordenação com o TSE."
+  }
+]
